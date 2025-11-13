@@ -422,7 +422,8 @@ def gen_volumes(weights, config, zfile, outdir, cuda=None,
         config (str): Path to config.pkl
         zfile (str): Path to .txt file of z values
         outdir (str): Path to output directory for volumes,
-        cuda (int or None): Specify cuda device
+        cuda (int or None): Specify cuda device (only used on CUDA systems;
+                           device auto-detection now supports CUDA/MPS/CPU)
         Apix (float or None): Apix of output volume
         flip (bool): Flag to flip chirality of output volumes
         downsample (int or None): Generate volumes at this box size
@@ -438,6 +439,8 @@ def gen_volumes(weights, config, zfile, outdir, cuda=None,
     if invert:
         cmd += f' --invert'
     if cuda is not None:
+        # Note: CUDA_VISIBLE_DEVICES only affects CUDA systems
+        # On M-Series Macs with MPS, device selection is automatic
         cmd = f'CUDA_VISIBLE_DEVICES={cuda} {cmd}'
     log(f'Running command:\n{cmd}')
     return subprocess.check_call(cmd, shell=True)
@@ -451,7 +454,8 @@ def gen_volumes_hpa(weights, config, zfile, outdir, cuda=None,
         config (str): Path to config.pkl
         zfile (str): Path to .txt file of z values
         outdir (str): Path to output directory for volumes,
-        cuda (int or None): Specify cuda device
+        cuda (int or None): Specify cuda device (only used on CUDA systems;
+                           device auto-detection now supports CUDA/MPS/CPU)
         Apix (float or None): Apix of output volume
         flip (bool): Flag to flip chirality of output volumes
         downsample (int or None): Generate volumes at this box size
@@ -467,6 +471,8 @@ def gen_volumes_hpa(weights, config, zfile, outdir, cuda=None,
     if invert:
         cmd += f' --invert'
     if cuda is not None:
+        # Note: CUDA_VISIBLE_DEVICES only affects CUDA systems
+        # On M-Series Macs with MPS, device selection is automatic
         cmd = f'CUDA_VISIBLE_DEVICES={cuda} {cmd}'
     log(f'Running command:\n{cmd}')
     return subprocess.check_call(cmd, shell=True)

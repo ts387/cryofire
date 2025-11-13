@@ -30,7 +30,17 @@ def dict_to_args(config_dict):
 def generate_volume(config_dict, weights, resolution, outdir, z_pkl=None):
     args = dict_to_args(config_dict)
 
-    device = torch.device('cuda')
+    # Select device: CUDA > MPS > CPU
+    if torch.cuda.is_available():
+        device = torch.device('cuda')
+        log('Using CUDA GPU acceleration')
+    elif torch.backends.mps.is_available():
+        device = torch.device('mps')
+        log('Using MPS (Metal) GPU acceleration')
+    else:
+        device = torch.device('cpu')
+        log('Using CPU')
+
     resolution = resolution + 1 if resolution % 2 == 0 else resolution
     lattice = Lattice(resolution, extent=0.5, device=device)
     output_mask = CircularMask(lattice, lattice.D // 2)

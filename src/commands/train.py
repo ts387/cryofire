@@ -57,9 +57,18 @@ class Trainer:
         torch.manual_seed(args.seed)
 
         # set the device
-        self.use_cuda = torch.cuda.is_available()
-        self.device = torch.device('cuda' if self.use_cuda else 'cpu')
-        log('Use cuda {}'.format(self.use_cuda))
+        if torch.cuda.is_available():
+            self.device = torch.device('cuda')
+            self.use_cuda = True
+            log('Using CUDA GPU acceleration')
+        elif torch.backends.mps.is_available():
+            self.device = torch.device('mps')
+            self.use_cuda = False
+            log('Using MPS (Metal) GPU acceleration')
+        else:
+            self.device = torch.device('cpu')
+            self.use_cuda = False
+            log('Using CPU')
 
         # tensorboard writer
         self.summaries_dir = '{}/summaries'.format(args.outdir)
